@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:rbactestdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+  h2:
+    console:
+      enabled: false
+
+app:
+  jwt:
+    secret: dGVzdC1vbmx5LXJiYWMtc2VjcmV0LWtleS1mb3Itand0LXNpZ25pbmctMzItYnl0ZXM=
+    expiration-minutes: 30

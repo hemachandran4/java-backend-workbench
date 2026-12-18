@@ -1,0 +1,116 @@
+### Variables
+@baseUrl = http://localhost:8080
+
+### 1. Public health check (no auth required)
+GET {{baseUrl}}/api/public/health
+
+### 2. Login as VIEWER
+# @name viewerLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "viewer",
+  "password": "Viewer123!"
+}
+
+### 3. Login as EDITOR
+# @name editorLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "editor",
+  "password": "Editor123!"
+}
+
+### 4. Login as ADMIN
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin123!"
+}
+
+### 5. Register a new user (always receives VIEWER role)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "email": "alice@example.com",
+  "password": "Password123!"
+}
+
+### 6. Inspect current user (using viewer token)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{viewerLogin.response.body.accessToken}}
+
+### 7. List documents as VIEWER (published only)
+GET {{baseUrl}}/api/documents
+Authorization: Bearer {{viewerLogin.response.body.accessToken}}
+
+### 8. List documents as EDITOR (includes drafts)
+GET {{baseUrl}}/api/documents
+Authorization: Bearer {{editorLogin.response.body.accessToken}}
+
+### 9. Try creating a document as VIEWER (expects 403 Forbidden)
+POST {{baseUrl}}/api/documents
+Authorization: Bearer {{viewerLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Should Fail",
+  "content": "Viewers only have DOCUMENT_READ",
+  "published": true
+}
+
+### 10. Create a document as EDITOR (expects 201 Created)
+# @name createdDoc
+POST {{baseUrl}}/api/documents
+Authorization: Bearer {{editorLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Learning Spring Security",
+  "content": "Created by editor",
+  "published": false
+}
+
+### 11. Update own document as EDITOR (expects 200 OK)
+PUT {{baseUrl}}/api/documents/{{createdDoc.response.body.id}}
+Authorization: Bearer {{editorLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Learning Spring Security (Updated)",
+  "content": "Updated by owner",
+  "published": true
+}
+
+### 12. Try deleting document as EDITOR (expects 403 Forbidden)
+DELETE {{baseUrl}}/api/documents/{{createdDoc.response.body.id}}
+Authorization: Bearer {{editorLogin.response.body.accessToken}}
+
+### 13. Delete document as ADMIN (expects 204 No Content)
+DELETE {{baseUrl}}/api/documents/{{createdDoc.response.body.id}}
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+
+### 14. List all users as ADMIN (expects 200 OK)
+GET {{baseUrl}}/api/admin/users
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+
+### 15. List all roles & permissions as ADMIN (expects 200 OK)
+GET {{baseUrl}}/api/admin/roles
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+
+### 16. Promote a user (replace {id} with a user ID from /api/admin/users)
+PUT {{baseUrl}}/api/admin/users/3/roles
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "roles": ["EDITOR"]
+}

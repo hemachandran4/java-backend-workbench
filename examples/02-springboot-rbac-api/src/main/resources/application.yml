@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: springboot-rbac-api
+  datasource:
+    url: jdbc:h2:mem:rbacdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Learning-only: recreates tables cleanly on each startup.
+      # Use "validate" + Flyway/Liquibase in production.
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      # Learning-only: inspect DB tables at http://localhost:8080/h2-console
+      enabled: true
+      path: /h2-console
+
+app:
+  jwt:
+    # Base64-encoded 256-bit (32-byte) secret for HS256 signing.
+    # Always override JWT_SECRET via environment variable in real deployments!
+    secret: ${JWT_SECRET:ZGV2LW9ubHktcmJhYy1sZWFybmluZy1zZWNyZXQta2V5LTIwMjYtMzItYnl0ZXM=}
+    expiration-minutes: 60
+
+logging:
+  level:
+    com.workbench.rbac: DEBUG
